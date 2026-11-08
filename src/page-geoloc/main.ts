@@ -1,6 +1,7 @@
 import 'bootstrap'
 import '../scss/index.css'
 import './page.css'
+import litComponentStyles from '../scss/litComponentStyles'
 
 interface City {
     id: number,
@@ -17,19 +18,18 @@ interface City {
 }
 
 import {LitElement, html, css} from 'lit'
+import cities from '../assets/data/cities.json'
 
-const cities: Array<City> = require('../assets/data/cities.json')
-
-const usng = require('usng.js')
+import { Converter } from 'usng.js'
 
 
-const converter = new usng.Converter()
+const converter = new Converter()
 
 class GeolocCities extends LitElement {
 
-    protected cities: Array<City>
-    protected selection: Array<City>
-    protected showTable: boolean
+    protected declare cities: Array<City>
+    protected declare selection: Array<City>
+    protected declare showTable: boolean
 
     static get properties() {
         return {
@@ -39,66 +39,14 @@ class GeolocCities extends LitElement {
         }
     }
 
-    static get styles() {
-        return css`
-          :host {
-            display: block;
-            margin: auto;
-            border: 1px solid #d5d5d5;
-            align-items: center;
-            box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.1);
-            border-radius: 3px;
-            overflow: hidden;
-            padding: 10px;
-            box-sizing: border-box;
-            font-family: sans-serif;
-          }
-
-          table {
-            margin: auto;
-          }
-
-          table, th, td {
-            border: 1px solid black;
-            border-collapse: collapse;
-          }
-
-          th, td {
-            padding: 5px;
-          }
-
-          .row:first-child {
-            background: #d5d5d5
-          }
-
-          .row:nth-child(2n) {
-            background-color: #FFF;
-          }
-
-          .row:nth-child(2n+3) {
-            background: #d5d5d5
-          }
-
-          .thead-row {
-            background: #FF0;
-          }
-
-          .hide {
-            visibility: hidden;
-          }
-
-          .show {
-            visibility: visible;
-          }
-        `
-    }
-
     constructor() {
         super();
-        this.cities = cities
+        this.cities = cities as Array<City>
         this.selection = []
         this.showTable = false
     }
+
+    static styles = litComponentStyles
 
     render() {
         return html`

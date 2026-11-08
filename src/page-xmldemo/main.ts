@@ -4,38 +4,39 @@ import './page.css'
 
 import {LitElement, html, css, TemplateResult} from 'lit'
 import Pattern from './moduler/pattern'
+import {customElement} from "lit/decorators.js";
 
-class AuthorsXmldemo extends LitElement {
+@customElement('authors-xmldemo')
+export class AuthorsXmldemo extends LitElement {
 
-    protected pattern: Pattern
-    //@ts-ignore
-    protected result: DocumentFragment | TemplateResult | undefined
-
-    static get properties() {
-        return {
-            pattern: {attribute: false},
-            result: {attribute: false}
-        }
+    static properties = {
+        pattern: {attribute: false},
+        result: {attribute: false}
     }
+
+    declare pattern: Pattern
+    //@ts-ignore
+    declare result: DocumentFragment | TemplateResult | undefined
 
     static get styles() {
         return css`
-          :host {
-            display: block;
-            margin: auto;
-            background-color: #d4d4d4;
-            border: 1px solid #d5d5d5;
-            align-items: center;
-            box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.1);
-            border-radius: 3px;
-            overflow: hidden;
-            padding: 10px;
-            box-sizing: border-box;
-            font-family: sans-serif;
-          }
-        em {
-            color: red;
-        }
+            :host {
+                display: block;
+                margin: auto;
+                background-color: #d4d4d4;
+                border: 1px solid #d5d5d5;
+                align-items: center;
+                box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.1);
+                border-radius: 3px;
+                overflow: hidden;
+                padding: 10px;
+                box-sizing: border-box;
+                font-family: sans-serif;
+            }
+
+            em {
+                color: red;
+            }
         `
     }
 
@@ -79,5 +80,3 @@ class AuthorsXmldemo extends LitElement {
     }
 
 }
-
-window.customElements.define('authors-xmldemo', AuthorsXmldemo);

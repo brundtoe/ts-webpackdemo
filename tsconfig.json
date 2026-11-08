@@ -1,23 +1,15 @@
 {
   "compilerOptions": {
     "outDir": "./dist/",
-    "lib": ["dom","es2020","dom.iterable"],
+    "rootDir": "./src",
+    "target": "es2025",
+    "lib": ["dom","es2025","dom.iterable"],
     "sourceMap": false,
-    "strict": true,
-    "noImplicitReturns": true,
-    "noImplicitThis": true,
-    "module": "esnext",
-    "moduleResolution": "node",
-    "target": "es2020",
-    "allowJs": true,
-    "jsx": "react",
-    "baseUrl": ".",
-    "plugins": [
-      {
-        "name": "ts-lit-plugin",
-        "strict": true
-      }
-    ]
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "stableTypeOrdering": true,
+    "useDefineForClassFields": true,
+
   },
   "include": [
     "./src/**/*"

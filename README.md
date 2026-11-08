@@ -14,7 +14,7 @@ Der blev oprindeligt anvendt Sass styelsheets, men disse er udfacet som følge a
 - projekter webpack-demo
 - vuejs webpack
 
-## run appen
+## Run appen
 ```
   "scripts": {
     "start": "http-server dist",
@@ -33,7 +33,7 @@ Testen runnes med::
 
     npx cypress open
 
-konfiguraitonen i cypress.json angiver
+Kkonfiguraitonen i cypress.json angiver
 
 - system node.js anvendes ej den i Cypress
-- baseUrl http://loclhost:8080 - hvilket svarer til default
+- baseUrl http://localhost:8080 - hvilket svarer til default

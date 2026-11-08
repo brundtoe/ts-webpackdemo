@@ -1,16 +1,17 @@
 import { LitElement, html,css } from 'lit';
 import {MenuItems} from './menuType'
 import data from './menuitems'
+import {customElement} from "lit/decorators.js";
 
+@customElement('jbr-element-menu')
 class JbrElementMenu extends LitElement {
 
-  protected items: Array<MenuItems>
+  declare items: Array<MenuItems>
 
-  static get properties() {
-    return {
-      items: {type: Array}
+  static properties = {
+    items: {type: Array}
     }
-  }
+
 
   constructor () {
     super()

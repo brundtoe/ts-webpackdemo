@@ -1,5 +1,13 @@
 # Changelog
 
+## 8. november 2026
+
+Npm Update affødte omfattende ændringer af Components der extender LitElement
+- static class field ændredes, idet de gamle definitoner ikke var reactive
+- ændringen forårsaget af opdateringen af TypeScript fra 5.9 til 6.0
+- Ændringen var ikke forårsaget af LitElement som var fastholdt på version 3.3
+- Opdateringen af TypeScript krævede også en typescript fil for Cypress.
+
 ## 6. oktober 2026
 
 Fjernet overflødige anvendelse af DOMContentLoad i script tags type="module"
