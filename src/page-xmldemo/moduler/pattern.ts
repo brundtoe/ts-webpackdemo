@@ -4,17 +4,11 @@ import docElement from "../../modules/renderElement";
 export default class Pattern {
 
     protected xmlFile: string
-    protected xslFile: string
     protected xmlDom: Document
-    protected xslStyle: Document
 
-    //todo fjern xslFile når BaseX fungerer
-
-    constructor(xslFile: string, xmlFile: string) {
+    constructor( xmlFile: string) {
         this.xmlFile = xmlFile
-        this.xslFile = xslFile
         this.xmlDom = new Document()
-        this.xslStyle = new Document()
     }
 
     // Credentials tilføjes af proxyen (nginx i Docker, webpack dev-server lokalt) - ikke af browseren
@@ -27,10 +21,7 @@ export default class Pattern {
 
         try {
             const xmlText = await window.fetch(this.xmlFile, this.getOptions).then((data: Response) => {return data.text()})
-            const xslText = await window.fetch(this.xslFile).then((data) => {
-                return data.text()
-            })
-            return {xmlText, xslText}
+            return xmlText
         } catch (error: unknown) {
             // @ts-ignore
             docElement.renderHtml('error', error.message)
@@ -49,7 +40,7 @@ export default class Pattern {
         return true
     }
 
-    convertXml(this: Pattern, xmlText: string, xslText: string) {
+    convertXml(this: Pattern, xmlText: string) {
         const domparser = new DOMParser()
         const mimetype = 'text/xml'
         this.xmlDom = domparser.parseFromString(xmlText, mimetype)
@@ -57,14 +48,10 @@ export default class Pattern {
             const errorText = `convertXml: ${this.xmlFile} indeholder ikke valid xml`
             return {error: errorText, success: false}
         }
-        this.xslStyle = domparser.parseFromString(xslText, mimetype)
         return {error: '', success: true}
     }
 
-    async transformXml(xslstyle: Node, xmldom: Node) {
-        //let processor = new XSLTProcessor()
-        //processor.importStylesheet(xslstyle)
-        //return processor.transformToFragment(xmldom, window.document)
+    async transformXml() {
         const urlTransform = `/rest/xmldata/?run=xmldemoTransform`
         const transformedResult = await fetch(urlTransform,this.getOptions).then((result) => {return result.text()})
         return transformedResult
@@ -81,7 +68,7 @@ export default class Pattern {
             const url = `/rest/xmldata/temp.xml`
             await this.saveDocument(queryResult, url)
 
-            const transformedResult = await this.transformXml(this.xslStyle, queryResult)
+            const transformedResult = await this.transformXml()
             return transformedResult
         } catch (error) {
             console.log(error)

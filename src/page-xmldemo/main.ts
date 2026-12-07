@@ -42,9 +42,8 @@ export class AuthorsXmldemo extends LitElement {
 
     constructor() {
         super()
-        const baseUrl = '/assets/data'
         const xmlFile = `/rest/xmldata?query=${encodeURIComponent('/authors')}`
-        this.pattern = new Pattern(`${baseUrl}/Hilite-xml.xsl`, xmlFile)
+        this.pattern = new Pattern(xmlFile)
 
     }
 
@@ -58,12 +57,12 @@ export class AuthorsXmldemo extends LitElement {
     }
 
     async performAction(event: { target: HTMLElement } ) {
-        const actual = this.result
+
         try {
             // @ts-ignore
             if (this.pattern.xmlDom.childElementCount === 0) {
-                const {xmlText, xslText} = await this.pattern.fetchFiles()
-                const {error, success} = this.pattern.convertXml(xmlText, xslText)
+                const xmlText  = await this.pattern.fetchFiles()
+                const {error, success} = this.pattern.convertXml(xmlText)
                 if (!success) {
                     this.result = html`<em>${error}</em>`
                     return
@@ -78,7 +77,7 @@ export class AuthorsXmldemo extends LitElement {
                 // execQuery har allerede vist fejlen - behold det tidligere resultat
                 return
             }
-            // Browser: <template> parser html-strengen uden at køre scripts; .content er et DocumentFragment
+            // Browser: <template> parser html-strengen uden at køre scripts; content er et DocumentFragment
             const template: HTMLTemplateElement = document.createElement('template')
             template.innerHTML = something
             this.result = template.content
