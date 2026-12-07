@@ -42,8 +42,12 @@ export class AuthorsXmldemo extends LitElement {
 
     constructor() {
         super()
-        const xmlFile = `/rest/xmldata?query=${encodeURIComponent('/authors')}`
-        this.pattern = new Pattern(xmlFile)
+        const basexUrl = `/rest/xmldata`
+        const xmlFile = `${basexUrl}?query=${encodeURIComponent('/authors')}`
+        const transformUrl = `${basexUrl}?run=xmldemoTransform`
+        const saveUrl = `${basexUrl}/temp.xml`
+
+        this.pattern = new Pattern(xmlFile, basexUrl, saveUrl, transformUrl)
 
     }
 

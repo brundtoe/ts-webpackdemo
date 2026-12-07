@@ -5,10 +5,16 @@ export default class Pattern {
 
     protected xmlFile: string
     protected xmlDom: Document
+    protected basexUrl: string
+    protected saveUrl: string
+    protected transformUrl: string
 
-    constructor( xmlFile: string) {
+    constructor( xmlFile: string, basexUrl: string,  saveUrl: string, transformUrl: string) {
         this.xmlFile = xmlFile
         this.xmlDom = new Document()
+        this.basexUrl = basexUrl
+        this.saveUrl = saveUrl
+        this.transformUrl = transformUrl
     }
 
     // Credentials tilføjes af proxyen (nginx i Docker, webpack dev-server lokalt) - ikke af browseren
@@ -16,7 +22,7 @@ export default class Pattern {
         method: 'GET'
     }
 
-    async fetchFiles(this: Pattern) {
+    async fetchFiles() {
         //todo der mangler en catch hvis en fil ikke findes try catch fanger det ikke.
 
         try {
@@ -40,7 +46,7 @@ export default class Pattern {
         return true
     }
 
-    convertXml(this: Pattern, xmlText: string) {
+    convertXml( xmlText: string) {
         const domparser = new DOMParser()
         const mimetype = 'text/xml'
         this.xmlDom = domparser.parseFromString(xmlText, mimetype)
@@ -52,12 +58,12 @@ export default class Pattern {
     }
 
     async transformXml() {
-        const urlTransform = `/rest/xmldata/?run=xmldemoTransform`
+        const urlTransform = this.transformUrl
         const transformedResult = await fetch(urlTransform,this.getOptions).then((result) => {return result.text()})
         return transformedResult
     }
 
-    async execQuery(this: Pattern, query: string ) {
+    async execQuery( query: string ) {
         try {
             const queryResult: Document | DocumentFragment = performQuery(query, this.xmlDom)
             if(!queryResult) {
@@ -65,8 +71,8 @@ export default class Pattern {
                 return
             }
             //save result to BaseX
-            const url = `/rest/xmldata/temp.xml`
-            await this.saveDocument(queryResult, url)
+
+            await this.saveDocument(queryResult, this.saveUrl)
 
             const transformedResult = await this.transformXml()
             return transformedResult
