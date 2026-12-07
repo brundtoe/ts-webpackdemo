@@ -37,3 +37,4 @@ declare module '*/cities.json' {
     const value: Array<City>
     export default value
 }
+

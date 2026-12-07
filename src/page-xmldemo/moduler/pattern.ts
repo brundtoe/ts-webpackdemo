@@ -1,6 +1,6 @@
 import {performQuery} from './performQuery'
+import {GetXmlFile} from "../../modules/GetXmlFile";
 import docElement from "../../modules/renderElement";
-
 export default class Pattern {
 
     protected xmlFile: string
@@ -8,6 +8,7 @@ export default class Pattern {
     protected xmlDom: Document
     protected xslStyle: Document
 
+    //todo fjern xslFile når BaseX fungerer
 
     constructor(xslFile: string, xmlFile: string) {
         this.xmlFile = xmlFile
@@ -16,10 +17,16 @@ export default class Pattern {
         this.xslStyle = new Document()
     }
 
+    // Credentials tilføjes af proxyen (nginx i Docker, webpack dev-server lokalt) - ikke af browseren
+    getOptions: RequestInit = {
+        method: 'GET'
+    }
+
     async fetchFiles(this: Pattern) {
         //todo der mangler en catch hvis en fil ikke findes try catch fanger det ikke.
+
         try {
-            const xmlText = await window.fetch(this.xmlFile).then((data: Response) => {return data.text()})
+            const xmlText = await window.fetch(this.xmlFile, this.getOptions).then((data: Response) => {return data.text()})
             const xslText = await window.fetch(this.xslFile).then((data) => {
                 return data.text()
             })
@@ -54,20 +61,28 @@ export default class Pattern {
         return {error: '', success: true}
     }
 
-    transformXml(xslstyle: Node, xmldom: Node) {
-        let processor = new XSLTProcessor()
-        processor.importStylesheet(xslstyle)
-        return processor.transformToFragment(xmldom, window.document)
+    async transformXml(xslstyle: Node, xmldom: Node) {
+        //let processor = new XSLTProcessor()
+        //processor.importStylesheet(xslstyle)
+        //return processor.transformToFragment(xmldom, window.document)
+        const urlTransform = `/rest/xmldata/?run=xmldemoTransform`
+        const transformedResult = await fetch(urlTransform,this.getOptions).then((result) => {return result.text()})
+        return transformedResult
     }
 
-    execQuery(this: Pattern, query: string ) {
+    async execQuery(this: Pattern, query: string ) {
         try {
             const queryResult: Document | DocumentFragment = performQuery(query, this.xmlDom)
             if(!queryResult) {
                 docElement.renderHtml('error', `Der er intet resultat fra din query: ${query}`)
                 return
             }
-            return this.transformXml(this.xslStyle, queryResult)
+            //save result to BaseX
+            const url = `/rest/xmldata/temp.xml`
+            await this.saveDocument(queryResult, url)
+
+            const transformedResult = await this.transformXml(this.xslStyle, queryResult)
+            return transformedResult
         } catch (error) {
             console.log(error)
             console.log('denne fejl er fra performQuery')
@@ -76,4 +91,17 @@ export default class Pattern {
             throw error
         }
     }
+
+    async saveDocument(queryResult: Document | DocumentFragment, url: string) {
+        const serial = new XMLSerializer().serializeToString(queryResult)
+        return GetXmlFile(url, {
+            method: 'PUT',
+            body: serial,
+            headers: {
+                'Content-Type': 'text/xml'
+            }
+        }).then(response => console.log('De selekterede data er sendt til basex', response))
+            .catch(error => console.error('Fejl ved put af data til basex', error))
+    }
+
 }

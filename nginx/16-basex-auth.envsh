@@ -1,0 +1,13 @@
+#!/bin/sh
+# Sources af /docker-entrypoint.sh før 20-envsubst-on-templates.sh.
+# Danner Basic auth token til BaseX ud fra BASEX_USERNAME/BASEX_PASSWORD,
+# så default.conf.template kan anvende ${BASEX_AUTH_TOKEN}.
+# Tokenet forlader aldrig containeren - browseren ser kun /rest/.
+
+if [ -z "${BASEX_USERNAME:-}" ] || [ -z "${BASEX_PASSWORD:-}" ]; then
+    echo "16-basex-auth.envsh: BASEX_USERNAME og BASEX_PASSWORD skal være sat" >&2
+    exit 1
+fi
+
+BASEX_AUTH_TOKEN=$(printf '%s:%s' "$BASEX_USERNAME" "$BASEX_PASSWORD" | base64 -w 0)
+export BASEX_AUTH_TOKEN

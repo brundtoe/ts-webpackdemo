@@ -43,7 +43,8 @@ export class AuthorsXmldemo extends LitElement {
     constructor() {
         super()
         const baseUrl = '/assets/data'
-        this.pattern = new Pattern(`${baseUrl}/Hilite-xml.xsl`, `${baseUrl}/Authors.xml`)
+        const xmlFile = `/rest/xmldata?query=${encodeURIComponent('/authors')}`
+        this.pattern = new Pattern(`${baseUrl}/Hilite-xml.xsl`, xmlFile)
 
     }
 
@@ -51,15 +52,16 @@ export class AuthorsXmldemo extends LitElement {
         return html`
           <p>Queries foretages med XPATH</p>
           <!--suppress HtmlUnknownTag -->
-          <slot name="queries" @click="${this.performQuery}"></slot>
+          <slot name="queries" @click="${this.performAction}"></slot>
           <div>${this.result}</div>
         `
     }
 
-    async performQuery(event: { target: HTMLElement }) {
+    async performAction(event: { target: HTMLElement } ) {
+        const actual = this.result
         try {
             // @ts-ignore
-            if (this.pattern.xmlDom.childElementCount == 0) {
+            if (this.pattern.xmlDom.childElementCount === 0) {
                 const {xmlText, xslText} = await this.pattern.fetchFiles()
                 const {error, success} = this.pattern.convertXml(xmlText, xslText)
                 if (!success) {
@@ -71,7 +73,15 @@ export class AuthorsXmldemo extends LitElement {
             if (!theQuery) {
                 return
             }
-            this.result = this.pattern.execQuery(theQuery)
+            const something: string | undefined = await this.pattern.execQuery(theQuery)
+            if (something === undefined) {
+                // execQuery har allerede vist fejlen - behold det tidligere resultat
+                return
+            }
+            // Browser: <template> parser html-strengen uden at køre scripts; .content er et DocumentFragment
+            const template: HTMLTemplateElement = document.createElement('template')
+            template.innerHTML = something
+            this.result = template.content
 
         } catch (error: unknown) {
             // @ts-ignore

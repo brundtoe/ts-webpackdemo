@@ -3,3 +3,4 @@ dist
 workspace.xml
 cypress/screenshots
 cypress/videos
+.env

@@ -5,6 +5,23 @@ const HtmlWebPackPlugin = require('html-webpack-plugin')
 const CopyWebpackPlugin = require('copy-webpack-plugin')
 const { CleanWebpackPlugin } = require('clean-webpack-plugin')
 
+// Indlæs .env (Node >= 20.12 indbygget, kræver ikke dotenv)
+try {
+  process.loadEnvFile(path.resolve(__dirname, '.env'))
+} catch (error) {
+  console.warn('webpack.config.js: .env blev ikke fundet - kopier .env.example til .env')
+}
+
+// BaseX credentials anvendes kun af dev-serverens proxy (Node) og indsættes ikke i bundlet.
+// I Docker håndteres /rest/ af nginx (se nginx/templates/default.conf.template).
+const { BASEX_USERNAME, BASEX_PASSWORD } = process.env
+const basexAuthHeader = BASEX_USERNAME && BASEX_PASSWORD
+  ? { Authorization: `Basic ${Buffer.from(`${BASEX_USERNAME}:${BASEX_PASSWORD}`).toString('base64')}` }
+  : undefined
+if (!basexAuthHeader) {
+  console.warn('webpack.config.js: BASEX_USERNAME/BASEX_PASSWORD mangler i .env - /rest proxy sender ingen credentials')
+}
+
 const webpackConfig = {
   mode: 'development',
   watchOptions: {
@@ -28,7 +45,15 @@ const webpackConfig = {
   devServer: {
     //contentBase: path.resolve(__dirname, './dist'),
     port: 3000,
-    hot: true
+    hot: true,
+    proxy: [
+      {
+        // Samme rolle som nginx i Docker: /rest/* videresendes til BaseX med credentials
+        context: ['/rest'],
+        target: 'http://localhost:8080',
+        headers: basexAuthHeader
+      }
+    ]
   },
   module: {
     rules: [

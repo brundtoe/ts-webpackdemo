@@ -10,11 +10,16 @@ services:
     container_name: frontend
     environment:
       DOCKER: 'true'
+      # Anvendes af nginx/16-basex-auth.envsh og nginx/templates/default.conf.template
+      BASEX_HOST: xmldata
+      BASEX_USERNAME: ${BASEX_USERNAME:?BASEX_USERNAME mangler i .env}
+      BASEX_PASSWORD: ${BASEX_PASSWORD:?BASEX_PASSWORD mangler i .env}
     volumes:
       - ./dist:/usr/share/nginx/html
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/16-basex-auth.envsh:/docker-entrypoint.d/16-basex-auth.envsh:ro
     ports:
       - "80:80"
-      - "8080:8080"
     networks:
       default:
         ipv4_address: ${NGINX_ADDRESS}

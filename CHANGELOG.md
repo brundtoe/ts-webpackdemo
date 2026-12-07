@@ -4,6 +4,8 @@
 
 - Npm Update og ændring af webpack dev server til at kører på port 3000, som forberedelse til docker container med 
   BaseX
+- Omfattendede refaktorering i forbindelse med omlægning til anvendelse af BaseX
+- XSLTProcessor udfaset som følge af fjernelsen fra Chrome og Firefox. 
 
 ## 8. november 2026
 

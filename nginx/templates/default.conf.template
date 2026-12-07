@@ -1,0 +1,33 @@
+# Genereres til /etc/nginx/conf.d/default.conf af nginx-imagets envsubst ved opstart.
+# Kun definerede miljøvariabler erstattes; nginx-variabler som $host berøres ikke.
+
+server {
+    listen       80;
+    server_name  localhost;
+
+    # Docker DNS - opslag af BaseX sker ved hver request, så nginx kan starte
+    # selvom BaseX-containeren ikke kører endnu.
+    resolver 127.0.0.11 valid=30s ipv6=off;
+    set $basex_upstream http://${BASEX_HOST}:8080;
+
+    location / {
+        root   /usr/share/nginx/html;
+        index  index.html index.htm;
+    }
+
+    # Reverse proxy til BaseX REST. Credentials tilføjes her og er ikke synlige i browseren.
+    location /rest/ {
+        proxy_pass $basex_upstream;
+        proxy_set_header Authorization "Basic ${BASEX_AUTH_TOKEN}";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Lad ikke BaseX' auth-udfordring nå browseren (undgår login-dialog)
+        proxy_hide_header WWW-Authenticate;
+    }
+
+    error_page   500 502 503 504  /50x.html;
+    location = /50x.html {
+        root   /usr/share/nginx/html;
+    }
+}
