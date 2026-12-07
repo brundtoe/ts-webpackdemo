@@ -11,7 +11,8 @@
     "deprecation": "node --trace-deprecation node_modules/webpack/bin/webpack.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "cypress.open": "npx cypress open",
-    "cypress.run": "npx cypress run"
+    "cypress.run": "npx cypress run",
+    "cypress:docker": "npx cypress open --config-file cypress.config.docker.ts"
   },
   "keywords": [],
   "author": "",
