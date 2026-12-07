@@ -1,5 +1,10 @@
 # Changelog
 
+## 7. december 2026
+
+- Npm Update og ændring af webpack dev server til at kører på port 3000, som forberedelse til docker container med 
+  BaseX
+
 ## 8. november 2026
 
 Npm Update affødte omfattende ændringer af Components der extender LitElement
