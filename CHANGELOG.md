@@ -1,5 +1,9 @@
 # Changelog
 
+## 8. december 2026
+
+Refaktorering kald af window fetch erstattet med GetXmlFile
+
 ## 7. december 2026
 
 - Npm Update og ændring af webpack dev server til at kører på port 3000, som forberedelse til docker container med 

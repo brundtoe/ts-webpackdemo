@@ -65,8 +65,7 @@ export class AuthorsXmldemo extends LitElement {
         try {
             // @ts-ignore
             if (this.pattern.xmlDom.childElementCount === 0) {
-                const xmlText  = await this.pattern.fetchFiles()
-                const {error, success} = this.pattern.convertXml(xmlText)
+                const  {error, success}  = await this.pattern.fetchValidXmlDoc()
                 if (!success) {
                     this.result = html`<em>${error}</em>`
                     return

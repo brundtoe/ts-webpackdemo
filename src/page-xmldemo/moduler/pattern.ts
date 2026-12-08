@@ -22,44 +22,26 @@ export default class Pattern {
         method: 'GET'
     }
 
-    async fetchFiles() {
+    async fetchValidXmlDoc() {
         //todo der mangler en catch hvis en fil ikke findes try catch fanger det ikke.
 
         try {
-            const xmlText = await window.fetch(this.xmlFile, this.getOptions).then((data: Response) => {return data.text()})
-            return xmlText
+            // xmlText er valid elles thrower GetXmlFile en error
+            const xmlText = await GetXmlFile(this.xmlFile, this.getOptions)
+            const parser = new DOMParser()
+            this.xmlDom = parser.parseFromString(xmlText, 'text/xml')
+            return {error: '', success: true}
         } catch (error: unknown) {
             // @ts-ignore
             docElement.renderHtml('error', error.message)
             // @ts-ignore
-            throw new Error(error.message)
+            return {error: error.message, success: false}
         }
-    }
-
-    validateXml(xmlText: string) {
-        const domparser = new DOMParser()
-        const mimetype = 'text/xml'
-        const result = domparser.parseFromString(xmlText, mimetype)
-        if (result.getElementsByTagName('parsererror').length > 0) {
-            return false
-        }
-        return true
-    }
-
-    convertXml( xmlText: string) {
-        const domparser = new DOMParser()
-        const mimetype = 'text/xml'
-        this.xmlDom = domparser.parseFromString(xmlText, mimetype)
-        if (!this.validateXml(xmlText)) {
-            const errorText = `convertXml: ${this.xmlFile} indeholder ikke valid xml`
-            return {error: errorText, success: false}
-        }
-        return {error: '', success: true}
     }
 
     async transformXml() {
         const urlTransform = this.transformUrl
-        const transformedResult = await fetch(urlTransform,this.getOptions).then((result) => {return result.text()})
+        const transformedResult = await GetXmlFile(urlTransform,this.getOptions)
         return transformedResult
     }
 
@@ -71,11 +53,10 @@ export default class Pattern {
                 return
             }
             //save result to BaseX
-
             await this.saveDocument(queryResult, this.saveUrl)
+            //transform to Html fragment as a string
+            return await this.transformXml()
 
-            const transformedResult = await this.transformXml()
-            return transformedResult
         } catch (error) {
             console.log(error)
             console.log('denne fejl er fra performQuery')

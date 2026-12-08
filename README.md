@@ -5,6 +5,7 @@ Et eksemple på en frontend der er udviklet med
 - webpack
 - TypeScript
 - Bootstrap
+- BaseX har afløst XSLTProcessor
 
 Der blev oprindeligt anvendt Sass styelsheets, men disse er udfacet som følge af inkompabilitet mellem packe sass og bootstrap, som blokerende for opdateringer. *Se [Changelog for detaljer](CHANGELOG.md)
 
@@ -12,7 +13,6 @@ Der blev oprindeligt anvendt Sass styelsheets, men disse er udfacet som følge a
 ## Se beskrivelsen i PyCharm vejl
 
 - projekter webpack-demo
-- vuejs webpack
 
 ## Run appen
 ```
