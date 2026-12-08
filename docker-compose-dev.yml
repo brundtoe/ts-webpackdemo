@@ -1,0 +1,59 @@
+include:
+  - path: ../vue3-demo/docker-compose-basex.yml
+
+services:
+
+  app:
+    image: node:jb-debian
+    container_name: ts-webpackdemo-app
+    working_dir: /app
+    user: root
+    command: >
+      sh -c "npm ci &&
+             npx webpack serve
+             --config webpack.config.js
+             --host 0.0.0.0
+             --port 3000
+             --allowed-hosts all"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    environment:
+      DOCKER: 'true'
+      BASEX_USERNAME: ${BASEX_USERNAME:?BASEX_USERNAME mangler i .env}
+      BASEX_PASSWORD: ${BASEX_PASSWORD:?BASEX_PASSWORD mangler i .env}
+    networks:
+      default:
+        ipv4_address: ${NODE_ADDRESS}
+
+  frontend:
+    image: nginx:jb-alpine
+    container_name: frontend
+    environment:
+      DOCKER: 'true'
+      BASEX_HOST: xmldata
+      APP_HOST: app
+      BASEX_USERNAME: ${BASEX_USERNAME:?BASEX_USERNAME mangler i .env}
+      BASEX_PASSWORD: ${BASEX_PASSWORD:?BASEX_PASSWORD mangler i .env}
+    volumes:
+      - ./nginx/templates-dev:/etc/nginx/templates:ro
+      - ./nginx/16-basex-auth.envsh:/docker-entrypoint.d/16-basex-auth.envsh:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - app
+    networks:
+      default:
+        ipv4_address: ${NGINX_ADDRESS}
+
+volumes:
+  node_modules:
+
+networks:
+  default:
+    external: true
+    name: humle_net
+    ipam:
+      driver: default
+      config:
+        - subnet: ${SUBNET}

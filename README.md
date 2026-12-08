@@ -14,26 +14,28 @@ Der blev oprindeligt anvendt Sass styelsheets, men disse er udfacet som følge a
 
 - projekter webpack-demo
 
+## Ombygning af applikationen
+
+Introduktionen af BaseX medførte behov for at udbygge nginx konfigurationen til at overføre BASEX password og token fra nginx contianerne til basex containeren uden at eksponere password i browseren.
+
+Det medførte at applikationen kun kan runnes i docker.
+
+
 ## Run appen
-```
-  "scripts": {
-    "start": "http-server dist",
-    "watch": "webpack --config webpack.config.js --watch",
-    "serve": "webpack serve --open",
-    "build": "rm -r dist && webpack --config webpack.config.js",
-    "deprecation": "node --trace-deprecation node_modules/webpack/bin/webpack.js",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "cypress": "npx cypress open"
-  },
-```
+
+Der er to docker konfigurationer:
+| mode  | file |
+| ------ | ----------------------|
+| Build | docker-compose.yml |
+| Dev   | docker-compose-dev.yml |
+
 
 ## Test end2end med Cypress
 
 Testen runnes med::
 
-    npx cypress open
+    npm run cypress:docker
 
-Kkonfiguraitonen i cypress.json angiver
+Konfiguraitonen i cypress.config.ts angiver
 
-- system node.js anvendes ej den i Cypress
-- baseUrl http://localhost:8080 - hvilket svarer til default
+- baseUrl http://localhost
