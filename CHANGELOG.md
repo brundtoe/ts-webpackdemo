@@ -4,6 +4,7 @@
 
 - Refaktorering kald af window fetch erstattet med GetXmlFile
 - Claude genererede docker-compose-dev.yml med nginx template, som kører, med webpack dev server
+- Omdøbt Class Pattern til XmlTransformer
 
 ## 7. december 2026
 

@@ -3,18 +3,18 @@ import '../scss/index.css'
 import './page.css'
 
 import {LitElement, html, css, TemplateResult} from 'lit'
-import Pattern from './moduler/pattern'
+import XmlTransformer from './moduler/XmlTransformer'
 import {customElement} from "lit/decorators.js";
 
 @customElement('authors-xmldemo')
 export class AuthorsXmldemo extends LitElement {
 
     static properties = {
-        pattern: {attribute: false},
+        transformer: {attribute: false},
         result: {attribute: false}
     }
 
-    declare pattern: Pattern
+    declare transformer: XmlTransformer
     //@ts-ignore
     declare result: DocumentFragment | TemplateResult | undefined
 
@@ -47,7 +47,7 @@ export class AuthorsXmldemo extends LitElement {
         const transformUrl = `${basexUrl}?run=xmldemoTransform`
         const saveUrl = `${basexUrl}/temp.xml`
 
-        this.pattern = new Pattern(xmlFile, basexUrl, saveUrl, transformUrl)
+        this.transformer = new XmlTransformer(xmlFile, basexUrl, saveUrl, transformUrl)
 
     }
 
@@ -60,12 +60,12 @@ export class AuthorsXmldemo extends LitElement {
         `
     }
 
-    async performAction(event: { target: HTMLElement } ) {
+    async performAction(event: { target: HTMLElement }) {
 
         try {
             // @ts-ignore
-            if (this.pattern.xmlDom.childElementCount === 0) {
-                const  {error, success}  = await this.pattern.fetchValidXmlDoc()
+            if (this.transformer.xmlDom.childElementCount === 0) {
+                const {error, success} = await this.transformer.fetchValidXmlDoc()
                 if (!success) {
                     this.result = html`<em>${error}</em>`
                     return
@@ -75,7 +75,7 @@ export class AuthorsXmldemo extends LitElement {
             if (!theQuery) {
                 return
             }
-            const something: string | undefined = await this.pattern.execQuery(theQuery)
+            const something: string | undefined = await this.transformer.execQuery(theQuery)
             if (something === undefined) {
                 // execQuery har allerede vist fejlen - behold det tidligere resultat
                 return

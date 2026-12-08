@@ -1,7 +1,7 @@
 import {performQuery} from './performQuery'
 import {GetXmlFile} from "../../modules/GetXmlFile";
 import docElement from "../../modules/renderElement";
-export default class Pattern {
+export default class XmlTransformer {
 
     protected xmlFile: string
     protected xmlDom: Document
